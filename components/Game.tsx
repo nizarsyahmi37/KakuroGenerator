@@ -306,7 +306,12 @@ export default function Game() {
 
     const newRandom = (level: Level) => begin(newGameAsync(randomSeed(), level, 'random', limit));
     const chooseLimit = (n: number) => { setLimit(n); try { localStorage.setItem(LIMIT_KEY, String(n)); } catch { /* storage unavailable */ } };
-    const fillNotes = () => { if (game && !game.won && !game.lost && !game.revealed) { act({ type: 'fillNotes' }); setNotesMode(true); setMessage(say('msg.notesFilled')); } };
+    /** Turns automatic notes on (filling every empty cell, then keeping the notes up to date as digits change) or off. */
+    const fillNotes = () => {
+        if (!game || game.won || game.lost || game.revealed) return;
+        if (game.autoNotes) { act({ type: 'autoNotes', on: false }); setMessage(say('msg.autoNotesOff')); return; }
+        act({ type: 'autoNotes', on: true }); setNotesMode(true); setMessage(say('msg.notesFilled'));
+    };
     const playDaily = () => {
         if (game && game.kind === 'daily' && game.seed === today.seed) { setMessage(say('msg.alreadyDaily')); return; }
         begin(newGameAsync(today.seed, today.level, 'daily', limit), () => say('msg.daily', { level: today.level }));
@@ -519,7 +524,7 @@ export default function Game() {
                             <div className="tools">
                                 <button type="button" onClick={check}>{t('tool.check')}</button>
                                 <button type="button" onClick={askHint}>{t('tool.hint')}</button>
-                                <button type="button" onClick={fillNotes}>{t('tool.fill')}</button>
+                                <button type="button" aria-pressed={!!game?.autoNotes} className={game?.autoNotes ? 'on' : ''} onClick={fillNotes}>{t(game?.autoNotes ? 'tool.fillOn' : 'tool.fill')}</button>
                             </div>
                             <div className="tools two">
                                 <button type="button" onClick={solve}>{t('tool.solve')}</button>

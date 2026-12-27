@@ -28,6 +28,8 @@ export interface Game {
     mistakes: number;
     /** Mistakes allowed before the game is lost. 0 means no limit. */
     limit: number;
+    /** Notes are kept up to date by the game: every digit change rewrites the candidates of the empty cells. */
+    autoNotes: boolean;
     won: boolean;
     lost: boolean;
 }
@@ -46,7 +48,7 @@ export function newGame(seed: string, level: Level, kind: Kind, limit = 0): Game
     const size = p.kakuro.w * p.kakuro.h;
     return {
         level, seed: s, kind, kakuro: p.kakuro, solution: p.solution, grade: p.grade, board: new Array(size).fill(0), notes: new Array(size).fill(0),
-        past: [], future: [], seconds: 0, started: false, paused: false, revealed: false, hintsUsed: 0, mistakes: 0, limit, won: false, lost: false,
+        past: [], future: [], seconds: 0, started: false, paused: false, revealed: false, hintsUsed: 0, mistakes: 0, limit, won: false, lost: false, autoNotes: false,
     };
 }
 
@@ -62,11 +64,28 @@ export type Action =
     | { type: 'tick' }
     | { type: 'hint' }
     | { type: 'fillNotes' }
+    | { type: 'autoNotes'; on: boolean }
     | { type: 'solve' };
 
 const snap = (g: Game): Snapshot => ({ board: [...g.board], notes: [...g.notes] });
 const isSolved = (g: Game) => shapeOf(g.kakuro).whites.every((i) => g.board[i] === g.solution[i]);
 const blank = (g: Game) => new Array(g.kakuro.w * g.kakuro.h).fill(0);
+
+/**
+ * With automatic notes on, recomputes the notes of every empty cell after the digits change. Digits the player crossed
+ * out by hand (possible before, but not in the notes) stay crossed out; digits that become possible again, after an
+ * erase for instance, come back.
+ */
+function refreshNotes(g: Game, board: Board, notes: Notes): Notes {
+    if (!g.autoNotes) return notes;
+    const before = possibleDigits(g.kakuro, g.board), after = possibleDigits(g.kakuro, board);
+    const out = [...notes];
+    for (const i of shapeOf(g.kakuro).whites) {
+        const crossedOut = board[i] ? 0 : before[i] & ~g.notes[i];
+        out[i] = board[i] ? 0 : after[i] & ~crossedOut;
+    }
+    return out;
+}
 
 function commit(g: Game, board: Board, notes: Notes, extra: Partial<Game> = {}): Game {
     const next: Game = { ...g, ...extra, board, notes, past: [...g.past.slice(-(HISTORY_LIMIT - 1)), snap(g)], future: [] };
@@ -92,7 +111,11 @@ export function reducer(g: Game | null, a: Action): Game | null {
                 if (g.board[i]) continue;
                 if (notes[i] !== possible[i]) { notes[i] = possible[i]; changed = true; }
             }
-            return changed ? commit(g, [...g.board], notes) : g;
+            return changed || !g.autoNotes ? commit(g, [...g.board], notes, { autoNotes: true }) : g;
+        }
+        case 'autoNotes': {
+            if (a.on) return reducer(g, { type: 'fillNotes' });
+            return g.autoNotes ? { ...g, autoNotes: false } : g;
         }
         case 'solve': return g.revealed || g.paused ? g : commit(g, [...g.solution], blank(g), { revealed: true });
         case 'undo': {
@@ -113,7 +136,7 @@ export function reducer(g: Game | null, a: Action): Game | null {
             if (g.paused || g.lost || !g.kakuro.white[a.cell] || (!g.board[a.cell] && !g.notes[a.cell])) return g;
             const board = [...g.board], notes = [...g.notes];
             board[a.cell] = 0; notes[a.cell] = 0;
-            return commit(g, board, notes);
+            return commit(g, board, refreshNotes(g, board, notes));
         }
         case 'input': {
             if (g.paused || g.lost || !g.kakuro.white[a.cell] || g.won || g.revealed) return g;
@@ -129,7 +152,7 @@ export function reducer(g: Game | null, a: Action): Game | null {
             if (a.autoClear) for (const p of peersOf(g.kakuro, a.cell)) notes[p] &= ~bit(a.digit);
             const wrong = a.digit !== g.solution[a.cell];
             const mistakes = g.mistakes + (wrong ? 1 : 0);
-            return commit(g, board, notes, { mistakes, lost: g.limit > 0 && mistakes >= g.limit });
+            return commit(g, board, refreshNotes(g, board, notes), { mistakes, lost: g.limit > 0 && mistakes >= g.limit });
         }
     }
 }
@@ -138,13 +161,13 @@ export function reducer(g: Game | null, a: Action): Game | null {
 
 interface Saved {
     v: 1; level: Level; seed: string; kind: Kind; board: Board; notes: Notes; past: Snapshot[];
-    seconds: number; started: boolean; revealed: boolean; hintsUsed: number; mistakes: number; won: boolean; limit?: number; lost?: boolean;
+    seconds: number; started: boolean; revealed: boolean; hintsUsed: number; mistakes: number; won: boolean; limit?: number; lost?: boolean; autoNotes?: boolean;
 }
 
 export function serialize(g: Game): string {
     const s: Saved = {
         v: 1, level: g.level, seed: g.seed, kind: g.kind, board: g.board, notes: g.notes, past: g.past.slice(-SAVE_HISTORY),
-        seconds: g.seconds, started: g.started, revealed: g.revealed, hintsUsed: g.hintsUsed, mistakes: g.mistakes, won: g.won, limit: g.limit, lost: g.lost,
+        seconds: g.seconds, started: g.started, revealed: g.revealed, hintsUsed: g.hintsUsed, mistakes: g.mistakes, won: g.won, limit: g.limit, lost: g.lost, autoNotes: g.autoNotes,
     };
     return JSON.stringify(s);
 }
@@ -165,7 +188,7 @@ export function restore(raw: string | null): Game | null {
         const fits = (b: unknown, n: unknown) => okCells(b, 9, size) && okCells(n, 1022, size) && b.every((v, i) => !v || g.kakuro.white[i]) && n.every((v, i) => !v || g.kakuro.white[i]);
         if (!fits(s.board, s.notes)) return null;
         const past = Array.isArray(s.past) ? s.past.filter((p) => fits(p?.board, p?.notes)) : [];
-        return { ...g, board: s.board, notes: s.notes, past, seconds: Math.max(0, Math.floor(Number(s.seconds) || 0)), started: !!s.started, revealed: !!s.revealed, hintsUsed: Math.max(0, Number(s.hintsUsed) || 0), mistakes: Math.max(0, Number(s.mistakes) || 0), won: !!s.won, lost: !!s.lost && limit > 0 };
+        return { ...g, board: s.board, notes: s.notes, past, seconds: Math.max(0, Math.floor(Number(s.seconds) || 0)), started: !!s.started, revealed: !!s.revealed, hintsUsed: Math.max(0, Number(s.hintsUsed) || 0), mistakes: Math.max(0, Number(s.mistakes) || 0), won: !!s.won, lost: !!s.lost && limit > 0, autoNotes: !!s.autoNotes };
     } catch {
         return null;
     }
