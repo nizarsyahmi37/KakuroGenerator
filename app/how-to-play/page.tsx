@@ -62,7 +62,7 @@ export default function HowToPlayPage() {
                 <li><strong>Find the single combinations.</strong> Look for small and large clues on short runs, such as 3, 4, 16 or 17 in two cells. Their digits are known even before you know the order.</li>
                 <li><strong>Cross the runs.</strong> Where a run that must be 1 and 2 crosses a run that must be 1 and 3, the shared cell can only be 1. This is how most digits are first placed. It is a <Link href="/techniques/naked-single">naked single</Link>.</li>
                 <li><strong>Finish nearly full runs.</strong> When every cell of a run but one is filled, the last one is the clue minus the rest. That is a <Link href="/techniques/last-cell">last cell</Link>.</li>
-                <li><strong>When you get stuck, write candidates.</strong> Turn on pencil notes, or press Fill notes to write every digit that still fits both runs of each cell. Many patterns only show up in notes.</li>
+                <li><strong>When you get stuck, write candidates.</strong> Turn on pencil notes, or press Fill notes to write every digit that still fits both runs of each cell and keep those notes up to date as you play. Many patterns only show up in notes.</li>
                 <li><strong>Learn one new technique at a time.</strong> The <Link href="/techniques">techniques guide</Link> explains each one with a picture, in the order the levels need them.</li>
             </ol>
 
@@ -71,7 +71,7 @@ export default function HowToPlayPage() {
             <p>
                 Select a white cell and type 1 to 9, or use the number pad. Arrow keys move between white cells and skip over the blocks.
                 Press <kbd>N</kbd> to switch to pencil notes, which add small candidate digits to a cell instead of a final answer. By default the game removes a note automatically when you place that digit in one of the cell&apos;s runs, and
-                <strong> Fill notes</strong> (<kbd>F</kbd>) writes every candidate that fits both runs into all empty cells at once.
+                <strong> Fill notes</strong> (<kbd>F</kbd>) writes every candidate that fits both runs into all empty cells, then keeps them up to date by itself: each digit you place or erase updates the notes of the other cells. Notes you cross out by hand stay crossed out. Press it again to turn automatic notes off.
             </p>
             <h3>Checking, hints and undo</h3>
             <p>
