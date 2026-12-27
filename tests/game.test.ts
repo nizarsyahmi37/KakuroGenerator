@@ -170,3 +170,34 @@ describe('mistake limit', () => {
         expect(restore(serialize({ ...limited, limit: 7 }))?.limit).toBe(0);
     });
 });
+
+describe('automatic notes after Fill notes', () => {
+    const possible = (g: Game) => possibleDigits(g.kakuro, g.board);
+    it('updates the notes of every empty cell when a digit is placed or erased', () => {
+        let g = run(fresh(), { type: 'fillNotes' });
+        expect(g.autoNotes).toBe(true);
+        const cell = empty(g);
+        g = run(g, { type: 'input', cell, digit: g.solution[cell], notes: false, autoClear: true });
+        const now = possible(g);
+        for (const i of g.kakuro.white.map((v, k) => (v ? k : -1)).filter((k) => k >= 0)) expect(g.notes[i], `cell ${i}`).toBe(g.board[i] ? 0 : now[i]);
+        g = run(g, { type: 'erase', cell });
+        expect(g.notes[cell]).toBe(possible(g)[cell]); // the erased cell gets its candidates back
+        expect(restore(serialize(g))?.autoNotes).toBe(true);
+    });
+
+    it('keeps digits crossed out by hand out, and can be turned off', () => {
+        let g = run(fresh(), { type: 'fillNotes' });
+        const cell = empty(g);
+        const mate = peersOf(g.kakuro, cell).find((p) => noteDigits(g.notes[p]).length > 1)!;
+        const drop = noteDigits(g.notes[mate]).find((d) => d !== g.solution[mate])!;
+        g = run(g, { type: 'input', cell: mate, digit: drop, notes: true, autoClear: true }); // cross it out
+        g = run(g, { type: 'input', cell, digit: g.solution[cell], notes: false, autoClear: true });
+        expect(g.notes[mate] & (1 << drop)).toBe(0);
+        g = run(g, { type: 'autoNotes', on: false });
+        expect(g.autoNotes).toBe(false);
+        const before = [...g.notes];
+        const other = empty(g);
+        g = run(g, { type: 'input', cell: other, digit: g.solution[other], notes: false, autoClear: false });
+        expect(g.notes.filter((_, i) => i !== other)).toEqual(before.filter((_, i) => i !== other));
+    });
+});
