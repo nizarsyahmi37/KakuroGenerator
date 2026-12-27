@@ -19,7 +19,7 @@ You must be 18 or older, and you may only have one AdSense account. Never click 
 ## 1. Create the account
 
 1. Go to <https://adsense.google.com> and sign in with a Google account you want to keep for payments.
-2. Enter the site address `https://kakuro.nizarsyahmi37.com` (the full address, no path), your country, and accept the terms.
+2. Enter the site address `https://kakuro-generator.vercel.app` (the full address, no path), your country, and accept the terms.
 3. Google shows your **publisher id**, which looks like `ca-pub-1234567890123456`. Keep it.
 
 ## 2. Put the publisher id on the site
@@ -36,7 +36,7 @@ Then **redeploy** (these values are baked in at build time).
 What this switches on:
 
 - `/ads.txt` now returns your line (`google.com, pub-…, DIRECT, f08c47fec0942fa0`). Open
-  `https://kakuro.nizarsyahmi37.com/ads.txt` to check.
+  `https://kakuro-generator.vercel.app/ads.txt` to check.
 - A `<meta name="google-adsense-account">` tag is added to every page. This is one of the ways AdSense accepts site ownership.
 - The consent banner appears. No ad code is loaded until a visitor chooses to allow ads, and until your account is approved
   there are no ads to show anyway.
