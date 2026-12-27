@@ -2,7 +2,7 @@
 
 Play kakuro (cross sums) at ten difficulty levels, get hints that explain why, and turn puzzles into a printable or digital puzzle book with a cover, solutions and an answer key. Everything runs in the browser: there are no accounts and no server-side storage.
 
-**Play it at [kakuro-generator.vercel.app](https://kakuro-generator.vercel.app).**
+**Play it at [kakuro.nizarsyahmi37.com](https://kakuro.nizarsyahmi37.com).**
 
 ## Features
 
@@ -21,7 +21,7 @@ Play kakuro (cross sums) at ten difficulty levels, get hints that explain why, a
 - **Export** the current board as PDF, PNG or JPG, blank, solved or both, in the current theme or plain black and white.
 
 ### Learn
-- **Guides with real text:** [/how-to-play](https://kakuro-generator.vercel.app/how-to-play) (rules, method, levels), a page for each solving technique with an accessible diagram (`/techniques/…`, content in `lib/guide.ts`), a puzzle book guide (`/book-guide`) and an about page (`/about`). They are linked from the footer and the home page and listed in the sitemap.
+- **Guides with real text:** [/how-to-play](https://kakuro.nizarsyahmi37.com/how-to-play) (rules, method, levels), a page for each solving technique with an accessible diagram (`/techniques/…`, content in `lib/guide.ts`), a puzzle book guide (`/book-guide`) and an about page (`/about`). They are linked from the footer and the home page and listed in the sitemap.
 
 ### Make a book
 - **Contents:** choose how many puzzles of each level, page size, one or two puzzles per page, theme and light or dark paper. Solutions go at the back, four to a page.

@@ -2,6 +2,11 @@
 
 All notable changes to this project are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/), and commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) as `type(scope): summary`.
 
+## [Unreleased]
+
+### Changed
+- The site now lives at [kakuro.nizarsyahmi37.com](https://kakuro.nizarsyahmi37.com). The README and the AdSense guide use the new address.
+
 ## [1.1.0] - 2026-12-27
 
 ### Added
