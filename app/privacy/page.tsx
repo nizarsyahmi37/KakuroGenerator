@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import LegalPage from '../../components/LegalPage';
 import { ADS_ENABLED, SITE } from '../../lib/site';
 
-export const metadata: Metadata = { title: `Privacy and cookie policy · ${SITE.name}` };
+export const metadata: Metadata = { title: `Privacy and cookie policy · ${SITE.name}`, alternates: { canonical: '/privacy' } };
 
 export default function PrivacyPage() {
     const who = SITE.operator || `the operator of ${SITE.name}`;

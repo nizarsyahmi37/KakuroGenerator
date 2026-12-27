@@ -57,6 +57,18 @@ test('search and social metadata are in place', async ({ page, request }) => {
     expect((await request.get('/api/health')).ok()).toBe(true);
 });
 
+test('every page in the sitemap names itself as its canonical address', async ({ request }) => {
+    const sitemap = await (await request.get('/sitemap.xml')).text();
+    const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+    expect(paths).toContain('/accessibility');
+    for (const path of paths) {
+        const html = await (await request.get(path)).text();
+        const canonical = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1];
+        expect(canonical, path).toBeTruthy();
+        expect(new URL(canonical!).pathname, path).toBe(path);
+    }
+});
+
 test('security headers are sent and ads.txt is absent without ads', async ({ request }) => {
     const res = await request.get('/');
     const h = res.headers();

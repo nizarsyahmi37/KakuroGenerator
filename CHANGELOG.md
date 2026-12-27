@@ -7,6 +7,9 @@ All notable changes to this project are listed here, newest first. The format fo
 ### Changed
 - The site now lives at [kakuro.nizarsyahmi37.com](https://kakuro.nizarsyahmi37.com). The README and the AdSense guide use the new address.
 
+### Fixed
+- The privacy policy and the accessibility statement name themselves as their canonical address instead of the home page, so search engines can list them.
+
 ## [1.1.0] - 2026-12-27
 
 ### Added

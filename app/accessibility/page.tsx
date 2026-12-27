@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import LegalPage from '../../components/LegalPage';
 import { SITE } from '../../lib/site';
 
-export const metadata: Metadata = { title: `Accessibility statement · ${SITE.name}` };
+export const metadata: Metadata = { title: `Accessibility statement · ${SITE.name}`, alternates: { canonical: '/accessibility' } };
 
 export default function AccessibilityPage() {
     return (
