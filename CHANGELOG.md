@@ -2,6 +2,17 @@
 
 All notable changes to this project are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/), and commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) as `type(scope): summary`.
 
+## [1.1.0] - 2026-12-27
+
+### Added
+- **Automatic notes.** After **Fill notes** (F), the notes of every empty cell update by themselves whenever a digit is placed or erased, using the sums still needed in each run, not only the digits already used.
+- Notes crossed out by hand stay crossed out when the notes update. Erasing a digit brings its candidates back.
+- The button shows **Auto notes on** while active; pressing it again (or F) turns automatic notes off and leaves the notes as they are.
+- The setting is saved with the game and kept through undo and redo.
+
+### Changed
+- The how-to-play page, the keyboard shortcut list and the README describe automatic notes, in all four languages.
+
 ## [1.0.0] - 2026-12-21
 
 First public release.
@@ -40,4 +51,5 @@ First public release.
 **Quality**
 - Vitest unit tests, Playwright browser tests (desktop, mobile and ads), axe accessibility checks and GitHub Actions CI.
 
+[1.1.0]: https://github.com/nizarsyahmi37/KakuroGenerator/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/nizarsyahmi37/KakuroGenerator/releases/tag/v1.0.0
